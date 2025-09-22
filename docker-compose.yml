@@ -1,0 +1,39 @@
+
+  version: "3.9"
+  services:
+    backend:
+      build:
+        dockerfile: Dockerfile_back
+      ports:
+        - "8080:8080"
+      depends_on:
+        - db
+      environment:
+        SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/bankcards
+        SPRING_DATASOURCE_USERNAME: bank_user
+        SPRING_DATASOURCE_PASSWORD: 987654
+        SPRING_LIQUIBASE_CHANGELOG: classpath:db/migration/changelog-master.yaml
+        APP_JWT_SECRET: 7b9e2f5a-8c3d-4b1e-9a2f-6d7c8e9f0a1b2c3d4e5f
+        APP_JWT_EXPIRATION: 86400000
+        APP_ENCRYPTION_SECRET_KEY: 53264745135346472621524675735736247546846252467
+        APP_ENCRYPTION_SALT: k9m3n7p2q8r4t6v8
+      networks:
+        - app-network
+    db:
+      image: postgres:15-alpine
+      container_name: bankcards_db
+      environment:
+        POSTGRES_DB: bankcards
+        POSTGRES_USER: bank_user
+        POSTGRES_PASSWORD: 987654
+      ports:
+        - "5432:5432"
+      volumes:
+        - pgdata:/var/lib/postgresql/data
+      networks:
+        - app-network
+  networks:
+    app-network:
+      driver: bridge
+  volumes:
+    pgdata:
